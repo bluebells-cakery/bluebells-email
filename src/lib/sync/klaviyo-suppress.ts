@@ -17,10 +17,20 @@ async function k(url: string, init?: RequestInit) {
 }
 
 export async function suppressNewKlaviyoProfiles(log: (s: string) => void = () => {}) {
+  try { return await run(log); }
+  catch (e) {
+    console.error(`[klaviyo-suppress] failed: ${(e as Error).message}`);
+    await sql`update sync_state set updated_at = now() - interval '50 minutes' where key = 'klaviyo_suppress_run'`; // retry in ~5 minutes
+    throw e;
+  }
+}
+
+async function run(log: (s: string) => void) {
   if (!process.env.KLAVIYO_PRIVATE_KEY) return { skipped: "no key" };
   // At most once an hour.
   const due = await sql`insert into sync_state(key, value) values ('klaviyo_suppress_run', '') on conflict (key) do update set updated_at = now() where sync_state.updated_at < now() - interval '55 minutes' returning key`;
   if (!due.length) return { skipped: "not due" };
+  console.log("[klaviyo-suppress] starting");
   const [c] = await sql`select value from sync_state where key = 'klaviyo_suppress_cursor'`;
   let cursor: string = c?.value || START;
   let url: string | null = `https://a.klaviyo.com/api/profiles?page[size]=100&sort=created&additional-fields[profile]=subscriptions&fields[profile]=email,created,subscriptions&filter=${encodeURIComponent(`greater-than(created,${cursor})`)}`;
