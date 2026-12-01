@@ -3,6 +3,7 @@ import { tickFlows, processQueue } from "@/lib/engine";
 import { pollOrders, pollCheckouts, pollSubscribers } from "@/lib/triggers";
 import { tickCampaigns } from "@/lib/campaigns";
 import { sql } from "@/lib/db";
+import { suppressNewKlaviyoProfiles } from "@/lib/sync/klaviyo-suppress";
 
 export const maxDuration = 300;
 
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   if (!lock.length) return NextResponse.json({ ok: true, skipped: "tick in progress" });
   const log: string[] = []; const L = (s: string) => log.push(s);
   const out: Record<string, unknown> = {};
-  for (const [name, fn] of [["subscribers", () => pollSubscribers(L)], ["orders", () => pollOrders(L)], ["checkouts", () => pollCheckouts(L)], ["queue", () => processQueue(300)], ["flows", () => tickFlows(60)], ["campaigns", () => tickCampaigns()]] as const) {
+  for (const [name, fn] of [["subscribers", () => pollSubscribers(L)], ["orders", () => pollOrders(L)], ["checkouts", () => pollCheckouts(L)], ["queue", () => processQueue(300)], ["flows", () => tickFlows(60)], ["campaigns", () => tickCampaigns()], ["klaviyo", () => suppressNewKlaviyoProfiles(L)]] as const) {
     try { out[name] = await fn(); } catch (e) { out[name] = `ERR ${(e as Error).message}`; }
   }
   await sql`update sync_state set updated_at = now() - interval '1 hour' where key = 'tick_lock'`; // release
