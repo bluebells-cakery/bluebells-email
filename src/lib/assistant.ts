@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, SITE_HOST } from "@/lib/site";
 import Anthropic from "@anthropic-ai/sdk";
 import sharp from "sharp";
 import { sql } from "@/lib/db";
@@ -9,7 +9,7 @@ import { waveRow, productRow, imageRow, footerRow, image, text, button, type Pro
 const MODEL = "claude-sonnet-5-5";
 type Row = Record<string, unknown>;
 
-const SYSTEM = `You are the design assistant inside Bluebells Cakery's email builder (Auckland bakery: Kingsland, Commercial Bay, Airport; site bluebellscakery.com).
+const SYSTEM = `You are the design assistant inside Bluebells Cakery's email builder (Auckland bakery: Kingsland, Commercial Bay, Airport; site ${SITE_HOST}).
 You build email rows from a small block kit and write on-brand copy: warm, playful, short sentences, NZ English, no exclamation overload.
 Brand colours: navy #262967 (text), cream #f4f2df (background), lilac #e4c5e0 with navy text (buttons), navy links, pastels baby pink #f7d1d4, baby blue #c0e6ef, baby teal #cbecd7, lemon #fffabd, peach #fcd1bd, lilac #e4c5e0. Use only these colours. Headings: Crimson Pro (serif). Body: Poppins.
 Workflow: use search_media to find existing artwork/badges/photos and search_products for live products BEFORE emitting rows; never invent image URLs. Then call emit_rows once with the finished rows. Keep rows email-safe (max 3 columns). If the user only wants copy, call emit_copy.`;
@@ -17,7 +17,7 @@ Workflow: use search_media to find existing artwork/badges/photos and search_pro
 const tools: Anthropic.Tool[] = [
   { name: "search_media", description: "Search the media library (campaign artwork, badges, logos, photos). Returns id, url, filename, folder, width, height.",
     input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
-  { name: "search_products", description: "Search live products on bluebellscakery.com. Returns title, url, image, price.",
+  { name: "search_products", description: `Search live products on ${SITE_HOST}. Returns title, url, image, price.`,
     input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
   { name: "emit_rows", description: "Return the finished rows to insert into the email.",
     input_schema: { type: "object", required: ["rows", "note"], properties: {

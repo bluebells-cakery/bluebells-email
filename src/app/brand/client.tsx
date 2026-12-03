@@ -1,5 +1,6 @@
 "use client";
 import { SWATCHES, CREAM } from "@/lib/brand";
+import { SITE_HOST } from "@/lib/site";
 import { useEffect, useState } from "react";
 import type { brand as Brand } from "@/lib/brand";
 import { WavyCircle } from "./wavy-circle";
@@ -47,7 +48,7 @@ export function BrandClient({ brand }: { brand: B }) {
     <div className="mx-auto max-w-7xl px-6 py-10 space-y-8">
       <div>
         <h1 className="text-2xl font-semibold">Brand</h1>
-        <p className="mt-1 text-sm text-black/60">Pulled from bluebellscakery.com.</p>
+        <p className="mt-1 text-sm text-black/60">Pulled from {SITE_HOST}.</p>
         <div className="mt-6 flex gap-1 border-b border-black/10">
           {([["type", "Typography"], ["colours", "Colours"], ["elements", "Design elements"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? "border-brand text-brand" : "border-transparent text-black/60 hover:text-black"}`}>{l}</button>
