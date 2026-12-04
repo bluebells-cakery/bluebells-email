@@ -57,6 +57,8 @@ async function sendStep(run: { id: number; flow_id: number; contact_id: number; 
   const hidden = await hiddenHandles();
   if (ctx.order) ctx.order = { ...ctx.order, line_items: parentsOnly(ctx.order.line_items as { handle?: string | null }[], hidden) } as RenderCtx["order"];
   if (ctx.checkout) ctx.checkout = { ...ctx.checkout, line_items: parentsOnly(ctx.checkout.line_items as { handle?: string | null }[], hidden) } as RenderCtx["checkout"];
+  // Review request with nothing to review (custom cake orders have no website products) → don't send
+  if (/\{%\s*for item in order\.line_items\s*%\}/.test(t.html) && !(ctx.order?.line_items ?? []).some(i => i.handle)) return;
   const coupons: Record<string, string> = {};
   for (const pool of couponPools(t.html)) { try { coupons[pool] = await getCoupon(pool, c.id); } catch (e) { console.error("coupon", pool, (e as Error).message); } }
   ctx.coupons = coupons;
