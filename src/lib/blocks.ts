@@ -75,7 +75,7 @@ export const roundedImageRow = (url: string, width: number, height: number, opts
 
 /** Standard footer: address, stores, unsubscribe. "navy" = navy background with cream text and links. */
 export const footerRow = (style: "cream" | "navy" = "cream") => {
-  const bg = style === "navy" ? NAVY : CREAM, ink = style === "navy" ? CREAM : NAVY, small = style === "navy" ? CREAM : "#6b6b7a";
+  const bg = style === "navy" ? "#1e2069" : CREAM, ink = style === "navy" ? CREAM : NAVY, small = style === "navy" ? CREAM : "#6b6b7a";
   return rowBase([col([
     text(`<p style="line-height: 150%;"><strong>Bluebells Cakery</strong> · <a href="${SITE_URL}" target="_blank" style="color:${ink};">${SITE_URL.replace("https://", "")}</a><br>Kingsland · Commercial Bay · Auckland Airport</p>`, { size: 12, color: ink, padding: "20px 20px 6px" }),
     text(`<p style="line-height: 150%;">You're receiving this because you signed up at Bluebells Cakery. <a href="{{unsubscribe_url}}" style="color:${ink};">Unsubscribe</a><br>Bluebells Cakery Limited, Auckland, New Zealand</p>`, { size: 11, color: small, padding: "0px 20px 24px" }),
