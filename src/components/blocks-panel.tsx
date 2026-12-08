@@ -111,7 +111,10 @@ export function BlocksPanel({ onInsert, onClose }: { onInsert: (rows: Row[]) => 
         </div>)}
         {tab === "footer" && (<div className="space-y-3">
           <p className="text-xs text-black/60">Standard footer with the three stores, website link, unsubscribe link and business address (required for compliance).</p>
-          <button onClick={() => onInsert([footerRow()])} className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white">Insert footer</button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => onInsert([footerRow("cream")])} className="rounded-md border border-black/15 px-3 py-1.5 text-xs font-medium" style={{ background: "#f4f2df", color: "#262967" }}>Insert cream footer</button>
+            <button onClick={() => onInsert([footerRow("navy")])} className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ background: "#262967", color: "#f4f2df" }}>Insert navy footer</button>
+          </div>
         </div>)}
       </div>
     </div>
