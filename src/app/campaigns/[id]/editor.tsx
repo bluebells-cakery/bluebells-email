@@ -21,7 +21,7 @@ export function CampaignEditor({ campaign, templates, segments, stats }: { campa
   const setAud = (a: Partial<Audience>) => { const audience = { ...c.audience, ...a }; setC({ ...c, audience }); patch({ audience }); };
   const toggle = (list: "segment_ids" | "exclude_segment_ids", id: number) => setAud({ [list]: c.audience[list].includes(id) ? c.audience[list].filter(x => x !== id) : [...c.audience[list], id] });
   const act = async (action: "send" | "schedule" | "cancel") => {
-    if (action !== "cancel" && !confirm(`${action === "send" ? "Send now" : "Schedule"} to ${count?.toLocaleString()} people?\n\nGoes out slowly: 600 every 15 minutes (about ${Math.max(1, Math.round(((count ?? 0) / 300) * 15 / 60 * 10) / 10)} hours).`)) return;
+    if (action !== "cancel" && !confirm(`${action === "send" ? "Send now" : "Schedule"} to ${count?.toLocaleString()} people?\n\nGoes out slowly: 600 every 15 minutes (about ${Math.max(1, Math.round(((count ?? 0) / 600) * 15 / 60 * 10) / 10)} hours).`)) return;
     setBusy(true);
     const at = action === "schedule" && when ? new Date(when).toISOString() : null;
     const ok = await patch({ action, scheduled_at: at });
