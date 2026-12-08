@@ -19,7 +19,13 @@ export function TrimCropper({ url, onDone, onWhole, onCancel, onSkip, allowAgain
   const c = crop;
   const box = useRef<HTMLDivElement>(null); const drag = useRef<Edge | null>(null);
 
-  useEffect(() => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => setImg(i); i.onerror = () => setErr("Couldn't load the image to crop."); i.src = url + (url.includes("?") ? "&" : "?") + "crop=1"; }, [url]);
+  useEffect(() => {
+    // Try the picture directly; if its host blocks the browser from reading it (no CORS), fetch it through our own server.
+    const load = (src: string, fallback?: string) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => setImg(i);
+      i.onerror = () => fallback ? load(fallback) : setErr("Couldn't load the image to crop."); i.src = src; };
+    const direct = url.startsWith("data:") || url.startsWith("blob:") ? url : url + (url.includes("?") ? "&" : "?") + "crop=1";
+    load(direct, /^https:/.test(url) ? `/api/media/proxy?url=${encodeURIComponent(url)}` : undefined);
+  }, [url]);
 
   // Straight lines in the picture (where one block ends and the next starts). Handles snap onto them.
   const [snaps, setSnaps] = useState<{ h: number[]; v: number[] }>({ h: [], v: [] }); const [snapped, setSnapped] = useState<{ x: boolean; y: boolean }>({ x: false, y: false });
