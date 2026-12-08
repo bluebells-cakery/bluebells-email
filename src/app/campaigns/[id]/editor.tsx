@@ -21,14 +21,14 @@ export function CampaignEditor({ campaign, templates, segments, stats }: { campa
   const setAud = (a: Partial<Audience>) => { const audience = { ...c.audience, ...a }; setC({ ...c, audience }); patch({ audience }); };
   const toggle = (list: "segment_ids" | "exclude_segment_ids", id: number) => setAud({ [list]: c.audience[list].includes(id) ? c.audience[list].filter(x => x !== id) : [...c.audience[list], id] });
   const act = async (action: "send" | "schedule" | "cancel") => {
-    if (action !== "cancel" && !confirm(`${action === "send" ? "Send now" : "Schedule"} to ${count?.toLocaleString()} people?\n\nGoes out slowly: 300 every 15 minutes (about ${Math.max(1, Math.round(((count ?? 0) / 300) * 15 / 60 * 10) / 10)} hours).`)) return;
+    if (action !== "cancel" && !confirm(`${action === "send" ? "Send now" : "Schedule"} to ${count?.toLocaleString()} people?\n\nGoes out slowly: 600 every 15 minutes (about ${Math.max(1, Math.round(((count ?? 0) / 300) * 15 / 60 * 10) / 10)} hours).`)) return;
     setBusy(true);
     const at = action === "schedule" && when ? new Date(when).toISOString() : null;
     const ok = await patch({ action, scheduled_at: at });
     setBusy(false);
     if (!ok) return;
     setC(p => ({ ...p, status: action === "cancel" ? "draft" : "scheduled", scheduled_at: at, recipient_count: action === "cancel" ? p.recipient_count : count }));
-    setDone(action === "send" ? `Sending started — ${count?.toLocaleString()} people, 300 every 15 minutes. You can close this page.` : action === "schedule" ? `Scheduled for ${new Date(when).toLocaleString("en-NZ")} — ${count?.toLocaleString()} people.` : "Send cancelled — back to draft.");
+    setDone(action === "send" ? `Sending started — ${count?.toLocaleString()} people, 600 every 15 minutes. You can close this page.` : action === "schedule" ? `Scheduled for ${new Date(when).toLocaleString("en-NZ")} — ${count?.toLocaleString()} people.` : "Send cancelled — back to draft.");
     window.scrollTo({ top: 0, behavior: "smooth" }); r.refresh();
   };
   // Live progress while it is going out
@@ -95,7 +95,7 @@ export function CampaignEditor({ campaign, templates, segments, stats }: { campa
           {c.status === "scheduled" && (<><div className="mt-2 rounded bg-green-50 p-2 font-medium text-green-900">{c.scheduled_at ? `Scheduled for ${new Date(c.scheduled_at).toLocaleString("en-NZ")}` : "✓ Send started — first 300 go within a minute"} · {c.recipient_count?.toLocaleString()} recipients</div><button onClick={() => act("cancel")} className="mt-3 w-full rounded-md border border-black/15 px-4 py-2">Cancel schedule</button></>)}
           {msg && <div className="mt-3 text-xs text-red-600">{msg}</div>}
           <TestSend campaignId={c.id} disabled={!c.html} />
-          <p className="mt-4 text-xs text-black/50">Campaigns always send slowly: 300 people every 15 minutes, and pause automatically if bounces or complaints spike. Sends respect the engine mode on the Flows page (shadow / test / live).</p>
+          <p className="mt-4 text-xs text-black/50">Campaigns always send slowly: 600 people every 15 minutes, and pause automatically if bounces or complaints spike. Sends respect the engine mode on the Flows page (shadow / test / live).</p>
         </aside>
       </div>
     </div>
